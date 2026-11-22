@@ -1,4 +1,4 @@
-# API Reference（八份实现的接口形状对照）
+# API Reference（九份实现的接口形状对照）
 
 > 定位：**有什么、叫什么、哪里不同** —— 按类型给出八份实现的成员对照。
 > 怎么用（示例、错误文案、排错）在各实现的 [使用指南](#8-相关文件)；
@@ -6,7 +6,7 @@
 > [跨实现通用测试计划](test-plan.md)，本文不复述语义。
 >
 > 命名只是风格：PascalCase（C++ / C# / Go）、camelCase（Node.js）与
-> snake_case（GDScript / Python / Lua / Rust）。**能力集合八套一致**；
+> snake_case（GDScript / Python / Lua / Rust）。**能力集合九套一致**；
 > 真正的差异集中在 §7「差异登记」。
 
 ## 0. 入口对照
@@ -21,6 +21,7 @@
 | Lua | `lua/nevext/nevext.lua` | `require("nevext")` → 表 `Nevext` | `Nevext.VERSION` |
 | Go | `go/nevext.go`（module 根目录，import 只有一层） | 包 `nevext`（拷走后自建 module 亦可） | `nevext.Version` |
 | Rust | `rust/nevext/nevext.rs` | crate 根扁平导出（`nevext::Lexer`…） | `nevext::VERSION` |
+| Zig | `zig/nevext/nevext.zig` | `b.addModule("nevext", …)` 模块 / 直接 `@import` | `nevext.VERSION` |
 
 ## 1. 枚举与常量
 
@@ -117,7 +118,7 @@ C# / Python 落成代理单元、Go 落成 U+FFFD、Rust / Lua 报非法转义�
 | --- | --- | --- |
 | UTF-16 码元 | C++（`u16string`）· Node.js · C# | 代理对算 2（X2） |
 | 单码元 / 码点 | GDScript · Python | 代理对算 1 |
-| UTF-8 字节序列 | Lua · Go · Rust | 非 BMP 字符按字节算（LU1 / GO1 / RS1）；Rust 的 `&str` 要求合法 UTF-8，孤立代理项与非 UTF-8 字节无法表达（RS2） |
+| UTF-8 字节序列 | Lua · Go · Rust · Zig | 非 BMP 字符按字节算（LU1 / GO1 / RS1）；Rust 的 `&str` 要求合法 UTF-8，孤立代理项与非 UTF-8 字节无法表达（RS2） |
 
 **内容八套逐字节一致**（通用语料 H02 锁定）；只有元素计数不同。已登记为既定差异
 （[通用测试计划](test-plan.md) §X2 / 各私有计划），不修。
@@ -134,7 +135,9 @@ C# / Python 落成代理单元、Go 落成 U+FFFD、Rust / Lua 报非法转义�
 | D-6 | 转义注入点位置：GDScript 在 `lexer.escape_func`（v0.1 起的公开 API），其余七套在 Parser（v0.4.0 新增）；三函数名与默认 `nevext_escape` 八套一致 | 历史兼容，**保留** |
 | D-9 | `\uXXXX` 的代理区码点（D800–DFFF）：C++ / JS / C# / Python 落成代理单元，Go 落成 U+FFFD（rune→string 规则），Rust / Lua 报非法转义（char/utf8.char 无法表达） | 字符串模型使然，**保留**；语料不用代理区码点（H02 用真实 emoji 而非 `\u` 序列） |
 | D-7 | 错误消息常量的公开面不同（§1） | 语言使然，**保留** |
-| D-8 | `exception: line N: undefined token type <数值>` 兜底分支只有六套有（GD / JS / C# / Py / Lua / Go），C++ 与 Rust 没有 | 防御代码且不可达（TokenType 五值全部被处理），dump 门禁碰不到；**保留**，新增实现自行取舍 |
+| ZI1 | 元素数按字节计（非 BMP 4 字节 vs UTF-16 代理对 2 码元） | 已确认为实现差异，不影响契约 |
+| ZI2 | 代理码点无法表达（Zig \u{} 只接受 scalar value） | 同 RS2，跨实现语料只用非代理码点 |
+| D-8 | `exception: line N: undefined token type <数值>` 兜底分支只有六套有（GD / JS / C# / Py / Lua / Go），C++ / Rust / Zig 没有 | 防御代码且不可达（TokenType 五值全部被处理），dump 门禁碰不到；**保留**，新增实现自行取舍 |
 
 > 历史：v0.2.0 及之前 GDScript 的解析方法叫 `parse_prog`，v0.3.0 起统一为
 > `parse_program`（破坏性变更，见 CHANGELOG）。

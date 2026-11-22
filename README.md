@@ -54,8 +54,9 @@ playerName '海上生明月'
 | Lua | **可用** | Lua 5.4+，零依赖单文件。行为与 C++ 逐条对齐（字节序列扫描，结构字符全在 ASCII 区间），游标式扫描整体 O(n) |
 | Go | **可用** | Go 1.21+，零依赖单文件。行为与 C++ 逐条对齐（字节序列扫描，同 Lua 论证），游标式扫描整体 O(n) |
 | Rust | **可用** | Rust 1.70+，零依赖单文件（`Status` 枚举、`Parser` 不绑定词法器）。行为与 C++ 逐条对齐，游标式扫描整体 O(n) |
+| Zig | **可用** | Zig 0.17+，零依赖单文件（`[]const u8` 字节序列、显式 allocator）。行为与 C++ 逐条对齐，游标式扫描整体 O(n) |
 
-八套实现跑同一份跨实现语料（60 条），定义见
+九套实现跑同一份跨实现语料（60 条），定义见
 [跨实现通用测试计划](./docs/zh-cn/test-plan.md)；各实现另有私有套件，
 见 [C++ 测试计划](./cpp/docs/test-plan.md)、
 [GDScript 测试计划](./gdscript/docs/test-plan.md)、
@@ -64,7 +65,8 @@ playerName '海上生明月'
 [Python 测试计划](./python/docs/test-plan.md)、
 [Lua 测试计划](./lua/docs/test-plan.md)、
 [Go 测试计划](./go/docs/test-plan.md) 与
-[Rust 测试计划](./rust/docs/test-plan.md)。
+[Rust 测试计划](./rust/docs/test-plan.md) 与
+[Zig 测试计划](./zig/docs/test-plan.md)。
 
 ## 快速开始
 
@@ -266,9 +268,31 @@ if res.err == Status::Error {
   词法器，`parse_program(&mut lexer, ...)` 每次显式传入；
 - 更多细节见 [Rust 使用指南](./docs/zh-cn/guide-rust.md)。
 
+### Zig
+
+零依赖单文件，用 `build.zig` 把 `nevext` 作为模块引入，或拷走
+`zig/nevext/nevext.zig` 后 `@import`：
+
+```zig
+const nevext = @import("nevext");
+var lexer = nevext.Lexer.init(allocator, "windowSize 1280, 720;");
+defer lexer.deinit();
+var parser = nevext.Parser.init(allocator);
+defer parser.deinit();
+const res = try parser.parseProgram(&lexer, true);
+// res.val -> [{ .line = 1, .strings = &.{ "windowSize", "1280", "720" } }]
+```
+
+要点：
+
+- 需要 **Zig 0.17+**，零第三方依赖；
+- 字符串是 UTF-8 字节序列，结构字符全在 ASCII 区间，按字节扫描等价（元素计数按字节，缺口 ZI1）；
+- 所有产物是输入串上的切片，输入必须活得比解析结果久；动态容器由调用方传入 allocator；
+- 更多细节见 [Zig 使用指南](./docs/zh-cn/guide-zig.md)。
+
 ## 示例程序
 
-八套实现各有一份可运行的 `demo01`，使用**同一段输入与同一输出格式**，输出可逐字节比对
+九套实现各有一份可运行的 `demo01`，使用**同一段输入与同一输出格式**，输出可逐字节比对
 （见[跨实现通用测试计划](./docs/zh-cn/test-plan.md) 第 5.1 节的「demo 门禁」）：
 
 ```bash
@@ -296,7 +320,7 @@ rust\demo.cmd                     # Rust
   JavaScript `VERSION`、Python `__version__`、C# `Nevext.Info.Version`、
   GDScript `Nevext.VERSION`、Lua `Nevext.VERSION`、Go `nevext.Version`、
   Rust `nevext::VERSION`；
-- 版本号共有十三个落点（八套源码 + CMake / package.json / csproj /
+- 版本号共有十四个落点（九套源码 + CMake / package.json / csproj /
   Cargo.toml / CHANGELOG），
   一致性由零依赖脚本守护：`python tools/check_version.py`。
 
@@ -372,7 +396,8 @@ diff --strip-trailing-cr \
 - [Lua 使用指南](./docs/zh-cn/guide-lua.md) —— 集成、API、已知限制
 - [Go 使用指南](./docs/zh-cn/guide-go.md) —— 集成、API、已知限制
 - [Rust 使用指南](./docs/zh-cn/guide-rust.md) —— 集成、API、已知限制
-- [跨实现通用测试计划](./docs/zh-cn/test-plan.md) —— 八套实现共用的语料与断言约定
+- [Zig 使用指南](./docs/zh-cn/guide-zig.md) —— 集成、API、已知限制
+- [跨实现通用测试计划](./docs/zh-cn/test-plan.md) —— 九套实现共用的语料与断言约定
 - [C++ 开发说明](./cpp/docs/development.md) —— 代码格式化配置、目录职责、代码约定、提交前检查清单
 - [C++ 测试计划](./cpp/docs/test-plan.md) —— C++ 私有套件（LEX / PAR / ERR）
 - [GDScript 测试计划](./gdscript/docs/test-plan.md) —— GDScript 私有套件与 Godot 踩坑清单
@@ -382,6 +407,7 @@ diff --strip-trailing-cr \
 - [Lua 测试计划](./lua/docs/test-plan.md) —— Lua 私有套件与实现要点
 - [Go 测试计划](./go/docs/test-plan.md) —— Go 私有套件与实现要点
 - [Rust 测试计划](./rust/docs/test-plan.md) —— Rust 私有套件与实现要点
+- [Zig 测试计划](./zig/docs/test-plan.md) —— Zig 私有套件与实现要点
 
 ## 开源协议
 

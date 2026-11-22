@@ -13,3 +13,7 @@ gdscript/.godot/
 
 rust/target/
 go/.smoke/
+
+zig/.zig-cache/
+zig/.zig-out/
+zig/zig-out/
