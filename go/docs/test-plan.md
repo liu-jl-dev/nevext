@@ -115,7 +115,7 @@ go/
 ├── test.cmd                 # Windows 便捷入口（纯 ASCII 注释）
 ├── demo.cmd                 # Windows 便捷入口：跑示例
 ├── demo/
-│   └── demo01.go            # 可运行示例（八套 demo 同输入同格式）
+│   └── demo01.go            # 可运行示例（十套 demo 同输入同格式）
 └── docs/test-plan.md        # 本文档
 ```
 

@@ -2,7 +2,7 @@
 
 > 适用范围：`lua/nevext/nevext.lua`（Lua 5.4+，单文件，零第三方依赖）
 > 测试代码目录：`lua/test/`
-> **跨实现通用语料不在本文档**：六套实现共用的 60 条语料见 `docs/zh-cn/test-plan.md`，
+> **跨实现通用语料不在本文档**：十套实现共用的 60 条语料见 `docs/zh-cn/test-plan.md`，
 > 落地在 `lua/test/test_conformance.lua`。本文档只描述 Lua 私有的 `Impl` 套件。
 > 文档最后更新：2026-11-10（v0.4.0：默认转义 nevext_escape；65 用例 / 481 断言通过）
 
@@ -119,7 +119,7 @@ lua/
 ├── test.cmd                 # Windows 便捷入口（纯 ASCII 注释）
 ├── demo.cmd                 # Windows 便捷入口：跑示例
 ├── demo/
-│   └── demo01.lua           # 可运行示例（六套 demo 同输入同格式）
+│   └── demo01.lua           # 可运行示例（十套 demo 同输入同格式）
 └── docs/test-plan.md        # 本文档
 ```
 

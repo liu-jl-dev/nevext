@@ -2,7 +2,7 @@
 
 > 适用范围：`zig/nevext/nevext.zig`（Zig 0.17+，单文件）
 > 测试代码目录：`zig/test/`
-> **跨实现通用语料不在本文档**：九套共用的 60 条语料见
+> **跨实现通用语料不在本文档**：十套共用的 60 条语料见
 > `docs/zh-cn/test-plan.md`，落地在 `zig/test/test_conformance.zig`。
 > 本文档只描述 Zig 私有的 Impl 套件与实现要点。
 > 文档最后更新：2026-11-22（新增 Zig 实现，66 用例 / 458 断言）

@@ -3,21 +3,24 @@
 > 适用范围：`cpp/nevext/`（C++17，header-only）、`gdscript/nevext/`（Godot 4.x GDScript）、
 > `nodejs/nevext/`（Node.js，ESM 单文件）、`csharp/nevext/`（.NET，C# 单文件）、
 > `python/nevext/`（Python 3.10+，单文件）、`lua/nevext/`（Lua 5.4+，单文件）、
-> `go/nevext/`（Go 1.21+，单文件）、`rust/nevext/`（Rust 1.70+，单文件）与
-> `zig/nevext/`（Zig 0.17+，单文件）
+> `go/nevext/`（Go 1.21+，单文件）、`rust/nevext/`（Rust 1.70+，单文件）、
+> `zig/nevext/`（Zig 0.17+，单文件）与
+> `java/nevext/`（Java 11+，单文件）
 > 通用语料落地位置：`cpp/test/test_conformance.cpp`、`gdscript/test/test_conformance.gd`、
 > `nodejs/test/test_conformance.js`、`csharp/test/TestConformance.cs`、
 > `python/test/test_conformance.py`、`lua/test/test_conformance.lua`、
-> `go/test/test_conformance.go`、`rust/test/test_conformance.rs`
+> `go/test/test_conformance.go`、`rust/test/test_conformance.rs`、
+> `zig/test/test_conformance.zig`、`java/test/TestConformance.java`
 > 各实现私有计划：C++ 见 `cpp/docs/test-plan.md`；GDScript 见 `gdscript/docs/test-plan.md`；
 > JavaScript 见 `nodejs/docs/test-plan.md`；C# 见 `csharp/docs/test-plan.md`；
 > Python 见 `python/docs/test-plan.md`；Lua 见 `lua/docs/test-plan.md`；
-> Go 见 `go/docs/test-plan.md`；Rust 见 `rust/docs/test-plan.md`
-> 最后更新：2026-11-04（新增 Go / Rust 实现）
+> Go 见 `go/docs/test-plan.md`；Rust 见 `rust/docs/test-plan.md`；
+> Zig 见 `zig/docs/test-plan.md`；Java 见 `java/docs/test-plan.md`
+> 最后更新：2026-11-26（新增 Java 实现）
 
 ## 1. 为什么需要这份文档
 
-Nevext 有九套独立实现。各处的算法各自演化，很容易在以下地方悄悄分叉：
+Nevext 有十套独立实现。各处的算法各自演化，很容易在以下地方悄悄分叉：
 
 - 裸串的终止字符集（多一个字符、少一个字符，肉眼极难发现）；
 - 转义在词法层还是语法层展开（决定原始串里 `\n` 的去向）；
@@ -31,8 +34,9 @@ Nevext 有九套独立实现。各处的算法各自演化，很容易在以下�
 
 | 角色 | 实现 | 说明 |
 | --- | --- | --- |
-| 参考实现 | `cpp/nevext/` | 行为语义以此为准。出现分歧时先看 C++，判定它是缺陷还是规范；修正后再同步到 GDScript 与本文件 |
+| 参考实现 | `cpp/nevext/` | 行为语义以此为准。出现分歧时先看 C++，判定它是缺陷还是规范；修正后再同步到其余实现与本文件 |
 | 对照实现 | `gdscript/nevext/` | 必须逐条复现参考实现的行为 |
+| 对照实现 | 其余八套（Node.js / C# / Python / Lua / Go / Rust / Zig / Java） | 同一份语料、同一套断言，dump / demo 逐字节对齐 |
 
 ## 2. 一致性契约
 
@@ -40,16 +44,16 @@ Nevext 有九套独立实现。各处的算法各自演化，很容易在以下�
 
 各套实现必须都能按下述方式驱动（名字可随语言习惯调整，语义必须一致）：
 
-| 环节 | C++ | GDScript |
-| --- | --- | --- |
-| 词法器构造 | `Lexer lexer(std::u16string&)` | `Nevext.Lexer.new(code: String)` |
-| 取下一个 token | `lexer.NextToken() -> Token` | `lexer.next_token() -> Token` |
-| token 字段 | `{line, type, value}` | `{line, type, literal}` |
-| 词法错误容器 | `lexer.errors` | `lexer.errors` |
-| 语法器构造 | `Parser parser(lexer)` | `Nevext.Parser.new(lexer)` |
-| 解析入口 | `parser.ParseProgram(prog, pauseWhenError)` | `parser.parse_program(pause_when_error)` |
-| 产物 | `Statement{line, strings}` 数组 | `Statement{line, strings}` 数组 |
-| 语法错误容器 | `parser.errors` | `parser.errors` |
+| 环节 | C++ | GDScript | Java |
+| --- | --- | --- | --- |
+| 词法器构造 | `Lexer lexer(std::u16string&)` | `Nevext.Lexer.new(code: String)` | `new Nevext.Lexer(code)` |
+| 取下一个 token | `lexer.NextToken() -> Token` | `lexer.next_token() -> Token` | `lexer.nextToken() -> Token` |
+| token 字段 | `{line, type, value}` | `{line, type, literal}` | `{line, type, literal}` |
+| 词法错误容器 | `lexer.errors` | `lexer.errors` | `lexer.errors` |
+| 语法器构造 | `Parser parser(lexer)` | `Nevext.Parser.new(lexer)` | `new Nevext.Parser(lexer)` |
+| 解析入口 | `parser.ParseProgram(prog, pauseWhenError)` | `parser.parse_program(pause_when_error)` | `parser.parseProgram(pauseWhenError)` |
+| 产物 | `Statement{line, strings}` 数组 | `Statement{line, strings}` 数组 | `List<Statement{line, strings}>` |
+| 语法错误容器 | `parser.errors` | `parser.errors` | `parser.errors` |
 
 返回值约定：成功为 `0`、失败为 `1`（C++ `Result::Success == 0`，GDScript `Result.OK == 0`）。
 
@@ -212,7 +216,7 @@ v0.4.0 起默认转义函数为 **nevext_escape**（原九项表 + `\uXXXX`，�
 > 单码点，Lua / Go / Rust / Zig 内部是 UTF-8 字节序列，但各实现产出的字符串**内容必须逐字节相等**。
 > 为保证源文件不受编码影响，各实现都用运行时构造 / 通用字符名转义（C++ `\U0001F600`，
 > GDScript `char(0x1F600)`，Python `\U0001F600`，Lua `\u{1F600}`，Go `\U0001F600`，
-> Rust `\u{1F600}`，Zig `\u{1F600}`）来生成输入。
+> Rust `\u{1F600}`，Zig `\u{1F600}`，Java `\uD83D\uDE00`）来生成输入。
 > H03 保证单个引号既不崩溃也不死循环。
 
 ## 4. 需求 → 用例追溯矩阵
@@ -256,6 +260,7 @@ v0.4.0 起默认转义函数为 **nevext_escape**（原九项表 + `\uXXXX`，�
 | Go | `go/test/test_conformance.go`（套件名 `Conformance`） | `go\test.cmd Conformance`（或 `cd go && go run ./test Conformance`） | `go/docs/test-plan.md` |
 | Rust | `rust/test/test_conformance.rs`（套件名 `Conformance`） | `rust\test.cmd Conformance`（或 `cd rust && cargo run -q --bin nevext_test -- Conformance`） | `rust/docs/test-plan.md` |
 | Zig | `zig/test/test_conformance.zig`（套件名 `Conformance`） | `zig\test.cmd Conformance`（或 `cd zig && zig build --build-file build.zig --prefix .zig-out && .zig-out/bin/nevext_test.exe Conformance`） | `zig/docs/test-plan.md` |
+| Java | `java/test/TestConformance.java`（套件名 `Conformance`） | `java\test.cmd Conformance`（或 `javac -encoding UTF-8 --release 11 -d <classes> java/nevext/Nevext.java java/test/*.java && java -cp <classes> TestMain Conformance`） | `java/docs/test-plan.md` |
 
 各套用例名统一为 `Conformance.A01` … `Conformance.H04`，与第 3 节的 ID 一一对应，
 便于 `Conformance.C0` 这样按前缀筛选用例。
@@ -273,7 +278,7 @@ v0.4.0 起默认转义函数为 **nevext_escape**（原九项表 + `\uXXXX`，�
 ```bash
 # 各实现各跑一次 dump，再两两逐行 diff —— 只要实现分叉就会显形。
 # Windows 上 C++ 侧的 stdout 走文本模式会把 \n 翻译成 CRLF，Godot / Node / .NET / Python /
-# Lua / Go / Rust / Zig 侧是 LF，所以 diff 要加 --strip-trailing-cr，否则每一行都会被判为不同。
+# Lua / Go / Rust / Zig / Java 侧是 LF，所以 diff 要加 --strip-trailing-cr，否则每一行都会被判为不同。
 # Godot 的 stdout 顶部有两行版本横幅，比对前要先滤掉。
 diff --strip-trailing-cr \
      <(./build/test/nevext_test --dump) \
@@ -302,6 +307,10 @@ diff --strip-trailing-cr \
 diff --strip-trailing-cr \
      <(./build/test/nevext_test --dump) \
      <(cd rust && cargo run -q --bin nevext_test -- --dump)
+
+diff --strip-trailing-cr \
+     <(./build/test/nevext_test --dump) \
+     <(java -cp java/.build TestMain --dump)
 ```
 
 > 注意 Godot 的参数分隔：`--script` 之后再用一个单独的 `--`，其右侧才是脚本参数
@@ -309,7 +318,7 @@ diff --strip-trailing-cr \
 
 ### 5.1 demo 门禁
 
-除语料 dump 之外，九套实现各有一份**可运行示例** `demo01`。它们使用**同一段内置输入**
+除语料 dump 之外，十套实现各有一份**可运行示例** `demo01`。它们使用**同一段内置输入**
 与**同一输出格式**，因此输出可以两两 diff —— 这是「端到端跑得起来」的额外一道门禁，
 覆盖 dump 之外的东西：两个错误容器的人类可读输出、退出码、以及读文件这一层。
 
@@ -324,6 +333,7 @@ diff --strip-trailing-cr \
 | Go | `go/demo/demo01.go` | `go\demo.cmd [文件]`（先构建到临时目录再运行） | `go\demo.cmd` |
 | Rust | `rust/demo/demo01.rs` | `rust\demo.cmd [文件]`（先构建到 target 再运行） | `rust\demo.cmd` |
 | Zig | `zig/demo/demo01.zig` | `zig\demo.cmd [文件]`（先构建到 .zig-out 再运行） | `zig\demo.cmd` |
+| Java | `java/demo/Demo01.java` | `java\demo.cmd [文件]`（先编译到 .build 再运行） | `java\demo.cmd` |
 
 内置输入是一段含单行注释、多行注释、裸串、引号串、末句省略分号的文本，成功时输出：
 
@@ -336,7 +346,7 @@ statement 2 at line 6:
 ```
 
 （语句行以两个空格缩进，每个串后跟一个空格 —— 与 C++ 版 `cout << s << " "` 一致，
-行尾那个空格不是笔误，改动它会让九份 demo 不再逐字节相同。）
+行尾那个空格不是笔误，改动它会让十份 demo 不再逐字节相同。）
 
 **退出码**：`0` 解析成功；`1` 有词法 / 语法错误（此时先打印 `==== Lexer errors ====`
 与 `==== Parser errors ====` 两段，各自列出对应容器的全部消息）；`2` 输入文件打不开
@@ -364,6 +374,10 @@ diff --strip-trailing-cr \
 diff --strip-trailing-cr \
      <(./cpp/build/Debug/demo01.exe) \
      <(rust\demo.cmd)
+
+diff --strip-trailing-cr \
+     <(./cpp/build/Debug/demo01.exe) \
+     <(java\demo.cmd)
 ```
 
 > demo 门禁**不能**替代 dump 门禁：demo 只有一段输入，语料有 60 条。demo 守的是
@@ -374,7 +388,7 @@ diff --strip-trailing-cr \
 | 编号 | 现象 | 状态 | 处置 |
 | --- | --- | --- | --- |
 | **X1** | 引号串里写 `\`+换行（常见于「续行」写法）时，词法层把它当普通物理换行计入行号，但转义表里没有 `\<换行>`，语法层最终报 `InvalidEscape` 并只保留前缀 | 已确认为**规范缺口**（各套实现行为一致） | 由 C08 / F04 固化为当前行为：返回 `Err`、产物只剩前缀、`(1,InvalidEscape)`。若将来要把行续接纳入语法，需同时改各套实现与本表 |
-| **X2** | 非 BMP 字符的内部码元数不同（UTF-16 代理对 vs UTF-32 单码元 / 单码点 vs Lua / Go / Rust 的 UTF-8 字节序列，见各私有计划的 LU1 / GO1 / RS1） | 已确认为实现差异，不影响契约 | 通用语料只断言字符串内容相等（H02），不断言长度/码元数 |
+| **X2** | 非 BMP 字符的内部码元数不同（C++ / JS / C# / Java 的 UTF-16 代理对 vs GDScript 单码元 / Python 单码点 vs Lua / Go / Rust / Zig 的 UTF-8 字节序列，见各私有计划的 LU1 / GO1 / RS1 / ZI1 / JV-05） | 已确认为实现差异，不影响契约 | 通用语料只断言字符串内容相等（H02），不断言长度/码元数 |
 | **X3** | GDScript 的字符串模型导致长输入比 C++ 慢约三个数量级 | 已确认为实现差异 | 长输入（10k 裸串、2k 语句、全前缀扫描）只进各实现的私有套件，不进通用语料 |
 
 ## 7. 维护规则
@@ -383,8 +397,8 @@ diff --strip-trailing-cr \
    再同步到 `cpp/test/test_conformance.cpp`、`gdscript/test/test_conformance.gd`、
    `nodejs/test/test_conformance.js`、`csharp/test/TestConformance.cs`、
    `python/test/test_conformance.py`、`lua/test/test_conformance.lua`、
-   `go/test/test_conformance.go`、`rust/test/test_conformance.rs` 与
-   `zig/test/test_conformance.zig`。
+   `go/test/test_conformance.go`、`rust/test/test_conformance.rs`、
+   `zig/test/test_conformance.zig` 与 `java/test/TestConformance.java`。
 2. **ID 不复用。** 用例改名可以，ID 一旦分配就固定，方便跨版本对照。
 3. **期望值来自参考实现，但必须人工复核。** 用 C++ 跑出结果后再逐条对着 `overview.md` 过一遍，
    不要把实现缺陷固化成期望值；判断为缺陷的走各自的私有计划处置。

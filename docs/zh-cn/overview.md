@@ -11,9 +11,10 @@ Nevext 仅规定如何解析代码字符串，不规定语义。
 本项目使用 MIT 协议。
 
 ## 实现
-本仓库中已有的 Nevext 解析器实现：
-- C++
-- GDScript（实验）
+本仓库中已有的 Nevext 解析器实现（十套，行为逐条对齐 C++ 参考实现）：
+- C++（参考实现）
+- GDScript（性能受限）
+- JavaScript / C# / Python / Lua / Go / Rust / Zig / Java
 
 ## Nevext 语法
 程序与语句的语法
@@ -59,7 +60,7 @@ windowSize 1280, , 720 ,;
 ## 转义字符
 raw_str 不进行转义。
 
-sq_str 与 dq_str 支持的转义字符由**转义函数**决定。八套实现都内置三种转义
+sq_str 与 dq_str 支持的转义字符由**转义函数**决定。十套实现都内置三种转义
 函数（v0.4.0 起默认 `nevext_escape`）：
 
 - `null_escape`：不转义，转义序列原样保留（永不报错）；
@@ -96,10 +97,10 @@ v0.1 起的九项表，加上 v0.4.0 新增的 `\uXXXX`：
   `invalid escape character.` 错误，语句保留已展开的前缀（见各实现的错误
   恢复语义）。`\u` 后不足 4 位十六进制同样非法。
 
-> `\uXXXX` 的跨实现差异：产出各实现内部表示的对应字符（C++ / JS / C# 为
-> UTF-16 码元，Python / GDScript 为码点，Go / Lua / Rust 按 UTF-8 编码）。
-> **代理区码点（D800–DFFF）**在 C++ / JS / C# / Python 落成代理单元，
-> Go 落成 U+FFFD，Rust / Lua 报非法转义——跨实现对拍请只用非代理码点。
+> `\uXXXX` 的跨实现差异：产出各实现内部表示的对应字符（C++ / JS / C# / Java 为
+> UTF-16 码元，Python / GDScript 为码点，Go / Lua / Rust / Zig 按 UTF-8 编码）。
+> **代理区码点（D800–DFFF）**在 C++ / JS / C# / Python / Java 落成代理单元，
+> Go 落成 U+FFFD，Rust / Lua / Zig 报非法转义——跨实现对拍请只用非代理码点。
 
 ### 严格 JSON 转义（`json_escape`，可选）
 
@@ -118,6 +119,7 @@ escape: '"' '\' '/' 'b' 'f' 'n' 'r' 't' 'u' hex hex hex hex
 [API Reference](./api-reference.md)）：C++ `Parser::escapeFunc`、
 Python `Parser(lexer, escape_func=...)`、Node.js `parser.escapeFunc`、
 C# `parser.EscapeFunc`、Go `parser.EscapeFunc`、Rust `parser.escape_func`、
-Lua `parser.escape_func`、GDScript `lexer.escape_func`。
+Lua `parser.escape_func`、GDScript `lexer.escape_func`、
+Zig `Parser.withEscape`、Java `parser.escapeFunc`（或构造入参）。
 
 > AI生成

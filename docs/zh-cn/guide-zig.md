@@ -67,7 +67,7 @@ pub fn main(init: std.process.Init) !void {
 | 名称 | 说明 |
 | --- | --- |
 | `TokenType` | `Unexpected`(0) / `EndOfFile`(1) / `RawStr`(2) / `QuotedStr`(3) / `Sep`(4) |
-| `Status` | `Success`(0) / `Error`(1)；八套一致 |
+| `Status` | `Success`(0) / `Error`(1)；十套一致 |
 | `VERSION` | 库版本字符串 |
 | `UNCLOSED_MESSAGE` / `INVALID_ESCAPE_MESSAGE` / `UNEXPECTED_MESSAGE` | 三条错误消息，与 C++ 逐字一致（含句号后的空格） |
 
@@ -112,7 +112,7 @@ pub fn main(init: std.process.Init) !void {
 | --- | --- | --- |
 | ZI1 | 元素数按字节计 | 非 BMP 字符在 Zig 是 4 字节、C++ 是 2 个 UTF-16 码元、Python 是 1 码点；内容相等，长度不等 |
 | ZI2 | 代理码点无法表达 | Zig 的 `\u{...}` 只接受 Unicode scalar value；C++ 允许代理码元落盘。跨实现对拍只用非代理码点 |
-| — | 显式 allocator | 语言使然；库函数签名比其他八套多一个 allocator 参数 |
+| — | 显式 allocator | 语言使然；库函数签名比其他九套多一个 allocator 参数 |
 
 详见 [API Reference](api-reference.md) 与 [Zig 测试计划](../../zig/docs/test-plan.md)。
 

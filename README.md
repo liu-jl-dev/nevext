@@ -55,8 +55,9 @@ playerName '海上生明月'
 | Go | **可用** | Go 1.21+，零依赖单文件。行为与 C++ 逐条对齐（字节序列扫描，同 Lua 论证），游标式扫描整体 O(n) |
 | Rust | **可用** | Rust 1.70+，零依赖单文件（`Status` 枚举、`Parser` 不绑定词法器）。行为与 C++ 逐条对齐，游标式扫描整体 O(n) |
 | Zig | **可用** | Zig 0.17+，零依赖单文件（`[]const u8` 字节序列、显式 allocator）。行为与 C++ 逐条对齐，游标式扫描整体 O(n) |
+| Java | **可用** | Java 11+，零依赖单文件（`package nevext`，UTF-16 `String` / `char`）。行为与 C++ 逐条对齐，游标式扫描整体 O(n) |
 
-九套实现跑同一份跨实现语料（60 条），定义见
+十套实现跑同一份跨实现语料（60 条），定义见
 [跨实现通用测试计划](./docs/zh-cn/test-plan.md)；各实现另有私有套件，
 见 [C++ 测试计划](./cpp/docs/test-plan.md)、
 [GDScript 测试计划](./gdscript/docs/test-plan.md)、
@@ -64,9 +65,10 @@ playerName '海上生明月'
 [C# 测试计划](./csharp/docs/test-plan.md)、
 [Python 测试计划](./python/docs/test-plan.md)、
 [Lua 测试计划](./lua/docs/test-plan.md)、
-[Go 测试计划](./go/docs/test-plan.md) 与
-[Rust 测试计划](./rust/docs/test-plan.md) 与
-[Zig 测试计划](./zig/docs/test-plan.md)。
+[Go 测试计划](./go/docs/test-plan.md)、
+[Rust 测试计划](./rust/docs/test-plan.md)、
+[Zig 测试计划](./zig/docs/test-plan.md) 与
+[Java 测试计划](./java/docs/test-plan.md)。
 
 ## 快速开始
 
@@ -290,9 +292,34 @@ const res = try parser.parseProgram(&lexer, true);
 - 所有产物是输入串上的切片，输入必须活得比解析结果久；动态容器由调用方传入 allocator；
 - 更多细节见 [Zig 使用指南](./docs/zh-cn/guide-zig.md)。
 
+### Java
+
+零依赖单文件，把 `java/nevext/Nevext.java` 拷进工程并保持 `nevext` 包目录即可：
+
+```java
+import nevext.Nevext;
+
+Nevext.Lexer lexer = new Nevext.Lexer("windowSize 1280, 720;");
+Nevext.Parser parser = new Nevext.Parser(lexer);
+Nevext.ParseResult res = parser.parseProgram();
+if (res.err == Nevext.Result.Error) {
+  for (String e : parser.errors) System.out.println(e);
+}
+// res.val -> [{ line: 1, strings: ["windowSize", "1280", "720"] }]
+```
+
+要点：
+
+- 需要 **Java 11+**，只用标准库，无 Maven / Gradle / 第三方依赖；
+- Java 字符串是 UTF-16 码元序列（与 C++ / JS / C# 同属 X2 阵营），中文与 emoji
+  可直接处理，无需转码（元素计数按码元，代理对算 2）；
+- 单文件一个顶层 public 类 `Nevext`，其余类型为静态嵌套类，写 `Nevext.Lexer` /
+  `Nevext.Parser`；编译需加 `-encoding UTF-8`；
+- 更多细节见 [Java 使用指南](./docs/zh-cn/guide-java.md)。
+
 ## 示例程序
 
-九套实现各有一份可运行的 `demo01`，使用**同一段输入与同一输出格式**，输出可逐字节比对
+十套实现各有一份可运行的 `demo01`，使用**同一段输入与同一输出格式**，输出可逐字节比对
 （见[跨实现通用测试计划](./docs/zh-cn/test-plan.md) 第 5.1 节的「demo 门禁」）：
 
 ```bash
@@ -304,6 +331,8 @@ python python/demo/demo01.py      # Python
 lua lua/demo/demo01.lua           # Lua
 go\demo.cmd                       # Go
 rust\demo.cmd                     # Rust
+zig\demo.cmd                      # Zig
+java\demo.cmd                     # Java
 ```
 
 不带参数时解析内置示例；传入文件路径则解析该文件（UTF-8）。
@@ -319,8 +348,8 @@ rust\demo.cmd                     # Rust
 - 版本常量内嵌在各实现里，拷走后可自报家门：C++ `Nevext::kVersion`、
   JavaScript `VERSION`、Python `__version__`、C# `Nevext.Info.Version`、
   GDScript `Nevext.VERSION`、Lua `Nevext.VERSION`、Go `nevext.Version`、
-  Rust `nevext::VERSION`；
-- 版本号共有十四个落点（九套源码 + CMake / package.json / csproj /
+  Rust `nevext::VERSION`、Zig `nevext.VERSION`、Java `Nevext.VERSION`；
+- 版本号共有十五个落点（十套源码 + CMake / package.json / csproj /
   Cargo.toml / CHANGELOG），
   一致性由零依赖脚本守护：`python tools/check_version.py`。
 
@@ -350,6 +379,9 @@ go\test.cmd
 
 # Rust（1.70+）
 rust\test.cmd
+
+# Java（11+）
+java\test.cmd
 ```
 
 各套件都支持 `--dump`，按同一行格式打印语料的实际结果，两两 diff 即可显形实现之间的分歧：
@@ -382,12 +414,16 @@ diff --strip-trailing-cr \
 diff --strip-trailing-cr \
      <(./cpp/build/test/nevext_test --dump) \
      <(cd rust && cargo run -q --bin nevext_test -- --dump)
+
+diff --strip-trailing-cr \
+     <(./cpp/build/test/nevext_test --dump) \
+     <(java -cp java/.build TestMain --dump)
 ```
 
 ## 文档
 
 - [语法概述](./docs/zh-cn/overview.md) —— 语法规则、转义字符、边界细节
-- [API Reference](./docs/zh-cn/api-reference.md) —— 八份实现的接口形状对照与差异登记
+- [API Reference](./docs/zh-cn/api-reference.md) —— 十份实现的接口形状对照与差异登记
 - [C++ 使用指南](./docs/zh-cn/guide-cpp.md) —— 集成、API、错误处理
 - [GDScript 使用指南](./docs/zh-cn/guide-gdscript.md) —— 集成、API、已知缺口
 - [JavaScript 使用指南](./docs/zh-cn/guide-nodejs.md) —— 集成、API、已知限制
@@ -397,7 +433,8 @@ diff --strip-trailing-cr \
 - [Go 使用指南](./docs/zh-cn/guide-go.md) —— 集成、API、已知限制
 - [Rust 使用指南](./docs/zh-cn/guide-rust.md) —— 集成、API、已知限制
 - [Zig 使用指南](./docs/zh-cn/guide-zig.md) —— 集成、API、已知限制
-- [跨实现通用测试计划](./docs/zh-cn/test-plan.md) —— 九套实现共用的语料与断言约定
+- [Java 使用指南](./docs/zh-cn/guide-java.md) —— 集成、API、已知限制
+- [跨实现通用测试计划](./docs/zh-cn/test-plan.md) —— 十套实现共用的语料与断言约定
 - [C++ 开发说明](./cpp/docs/development.md) —— 代码格式化配置、目录职责、代码约定、提交前检查清单
 - [C++ 测试计划](./cpp/docs/test-plan.md) —— C++ 私有套件（LEX / PAR / ERR）
 - [GDScript 测试计划](./gdscript/docs/test-plan.md) —— GDScript 私有套件与 Godot 踩坑清单
@@ -408,6 +445,7 @@ diff --strip-trailing-cr \
 - [Go 测试计划](./go/docs/test-plan.md) —— Go 私有套件与实现要点
 - [Rust 测试计划](./rust/docs/test-plan.md) —— Rust 私有套件与实现要点
 - [Zig 测试计划](./zig/docs/test-plan.md) —— Zig 私有套件与实现要点
+- [Java 测试计划](./java/docs/test-plan.md) —— Java 私有套件与实现要点
 
 ## 开源协议
 

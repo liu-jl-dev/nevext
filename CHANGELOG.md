@@ -23,8 +23,8 @@
 ### 修复
 
 - **GDScript demo 的内置示例行号**：三引号字符串 `BUILTIN` 把开引号后的换行
-  也算进内容，导致语句起始行号比其他七套多 1（line 3 / 7 对 line 2 / 6）。
-  改为紧贴开引号书写，八方 demo 的「内置示例」输出恢复逐字节一致。
+  也算进内容，导致语句起始行号比其他九套多 1（line 3 / 7 对 line 2 / 6）。
+  改为紧贴开引号书写，十方 demo 的「内置示例」输出恢复逐字节一致。
 
 ### 新增
 
@@ -32,7 +32,12 @@
   行为逐条对齐 C++ 参考实现；`[]const u8` 字节序列扫描，详见
   [Zig 使用指南](./docs/zh-cn/guide-zig.md) 与 [Zig 测试计划](./zig/docs/test-plan.md)。
   登记差异 ZI1（元素计数按字节）与 ZI2（代理码点无法表达）。
-- 九套 dump / demo 门禁升级；版本落点增至十四处。
+- **第十套实现：Java**（`java/nevext/Nevext.java`，Java 11+，单文件，零依赖），
+  行为逐条对齐 C++ 参考实现；UTF-16 `String` / `char` 扫描，单文件一个顶层
+  public 类 `Nevext`，详见 [Java 使用指南](./docs/zh-cn/guide-java.md) 与
+  [Java 测试计划](./java/docs/test-plan.md)。字符串模型与 C++ / JS / C# 同属
+  X2 阵营（代理对算 2），代理码点可表达（D-9）。
+- 十套 dump / demo 门禁升级；版本落点增至十五处。
 
 ## [0.4.0] - 2026-11-10
 
